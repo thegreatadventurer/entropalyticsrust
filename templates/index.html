@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entropia Universe Analyzer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js" defer></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div x-data="entropiaAnalyzer()" class="min-h-screen">
+        <!-- Navigation -->
+        <nav class="bg-blue-900 text-white shadow-lg">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <i class="fas fa-chart-line text-2xl mr-3"></i>
+                        <h1 class="text-xl font-bold">Entropia Universe Analyzer</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <button @click="currentView = 'dashboard'" 
+                                :class="currentView === 'dashboard' ? 'bg-blue-800' : ''"
+                                class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-800">
+                            <i class="fas fa-tachometer-alt mr-2"></i>Dashboard
+                        </button>
+                        <button @click="currentView = 'chat'" 
+                                :class="currentView === 'chat' ? 'bg-blue-800' : ''"
+                                class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-800">
+                            <i class="fas fa-comments mr-2"></i>Chat Analysis
+                        </button>
+                        <button @click="currentView = 'mining'" 
+                                :class="currentView === 'mining' ? 'bg-blue-800' : ''"
+                                class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-800">
+                            <i class="fas fa-pickaxe mr-2"></i>Mining
+                        </button>
+                        <button @click="currentView = 'items'" 
+                                :class="currentView === 'items' ? 'bg-blue-800' : ''"
+                                class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-800">
+                            <i class="fas fa-box mr-2"></i>Items
+                        </button>
+                        <button @click="currentView = 'wiki'" 
+                                :class="currentView === 'wiki' ? 'bg-blue-800' : ''"
+                                class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-800">
+                            <i class="fas fa-book mr-2"></i>Wiki
+                        </button>
+                        <button @click="currentView = 'settings'" 
+                                :class="currentView === 'settings' ? 'bg-blue-800' : ''"
+                                class="px-3 py-2 rounded-md text-sm font-medium hover:bg-blue-800">
+                            <i class="fas fa-cog mr-2"></i>Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <!-- Dashboard View -->
+            <div x-show="currentView === 'dashboard'" class="space-y-6">
+                <div class="bg-white overflow-hidden shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900">Welcome to Entropia Universe Analyzer</h3>
+                        <div class="mt-2 max-w-xl text-sm text-gray-500">
+                            <p>Analyze your Entropia Universe data with powerful tools for chat logs, mining sessions, and item tracking.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-comments text-2xl text-blue-600"></i>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Chat Messages</dt>
+                                        <dd class="text-lg font-medium text-gray-900" x-text="stats.chatMessages || '0'"></dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-pickaxe text-2xl text-green-600"></i>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Mining Sessions</dt>
+                                        <dd class="text-lg font-medium text-gray-900" x-text="stats.miningSessions || '0'"></dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-box text-2xl text-purple-600"></i>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Items Tracked</dt>
+                                        <dd class="text-lg font-medium text-gray-900" x-text="stats.itemsTracked || '0'"></dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-white overflow-hidden shadow rounded-lg">
+                        <div class="p-5">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-dollar-sign text-2xl text-yellow-600"></i>
+                                </div>
+                                <div class="ml-5 w-0 flex-1">
+                                    <dl>
+                                        <dt class="text-sm font-medium text-gray-500 truncate">Total Profit</dt>
+                                        <dd class="text-lg font-medium text-gray-900" x-text="formatCurrency(stats.totalProfit || 0)"></dd>
+                                    </dl>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat Analysis View -->
+            <div x-show="currentView === 'chat'" class="space-y-6">
+                <div class="bg-white shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Chat Log Analysis</h3>
+                        
+                        <!-- Upload Section -->
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Upload Chat Log</label>
+                            <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                                <div class="space-y-1 text-center">
+                                    <i class="fas fa-cloud-upload-alt text-4xl text-gray-400"></i>
+                                    <div class="flex text-sm text-gray-600">
+                                        <label for="chat-log-file" class="relative cursor-pointer bg-white rounded-md font-medium text-blue-600 hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-blue-500">
+                                            <span>Upload a file</span>
+                                            <input id="chat-log-file" type="file" class="sr-only" @change="handleChatLogUpload">
+                                        </label>
+                                        <p class="pl-1">or drag and drop</p>
+                                    </div>
+                                    <p class="text-xs text-gray-500">chat.log files only</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Analysis Results -->
+                        <div x-show="chatAnalysis" class="space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-blue-900">Total Messages</h4>
+                                    <p class="text-2xl font-bold text-blue-600" x-text="chatAnalysis?.total_messages || 0"></p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-green-900">Channels</h4>
+                                    <p class="text-2xl font-bold text-green-600" x-text="chatAnalysis?.channels?.length || 0"></p>
+                                </div>
+                                <div class="bg-purple-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-purple-900">Mining Mentions</h4>
+                                    <p class="text-2xl font-bold text-purple-600" x-text="chatAnalysis?.mining_mentions?.length || 0"></p>
+                                </div>
+                            </div>
+
+                            <!-- Channel Breakdown -->
+                            <div x-show="chatAnalysis?.channels?.length > 0">
+                                <h4 class="font-medium text-gray-900 mb-2">Channel Breakdown</h4>
+                                <div class="overflow-x-auto">
+                                    <table class="min-w-full divide-y divide-gray-200">
+                                        <thead class="bg-gray-50">
+                                            <tr>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Channel</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Messages</th>
+                                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Unique Senders</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="bg-white divide-y divide-gray-200">
+                                            <template x-for="channel in chatAnalysis?.channels || []" :key="channel.channel">
+                                                <tr>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="channel.channel"></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="channel.message_count"></td>
+                                                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="channel.unique_senders"></td>
+                                                </tr>
+                                            </template>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mining Analysis View -->
+            <div x-show="currentView === 'mining'" class="space-y-6">
+                <div class="bg-white shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Mining Analysis</h3>
+                        
+                        <!-- Date Range Selector -->
+                        <div class="mb-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Start Date</label>
+                                <input type="date" x-model="miningStartDate" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">End Date</label>
+                                <input type="date" x-model="miningEndDate" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                            </div>
+                        </div>
+
+                        <button @click="loadMiningAnalysis" 
+                                class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <i class="fas fa-chart-bar mr-2"></i>Analyze Mining Data
+                        </button>
+
+                        <!-- Mining Results -->
+                        <div x-show="miningAnalysis" class="mt-6 space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                                <div class="bg-blue-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-blue-900">Total Sessions</h4>
+                                    <p class="text-2xl font-bold text-blue-600" x-text="miningAnalysis?.total_sessions || 0"></p>
+                                </div>
+                                <div class="bg-green-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-green-900">Total Claims</h4>
+                                    <p class="text-2xl font-bold text-green-600" x-text="miningAnalysis?.total_claims || 0"></p>
+                                </div>
+                                <div class="bg-red-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-red-900">Total Cost</h4>
+                                    <p class="text-2xl font-bold text-red-600" x-text="formatCurrency(miningAnalysis?.total_cost || 0)"></p>
+                                </div>
+                                <div class="bg-yellow-50 p-4 rounded-lg">
+                                    <h4 class="font-medium text-yellow-900">Total Return</h4>
+                                    <p class="text-2xl font-bold text-yellow-600" x-text="formatCurrency(miningAnalysis?.total_return || 0)"></p>
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <h4 class="font-medium text-gray-900 mb-2">Profit/Loss</h4>
+                                <p class="text-3xl font-bold" 
+                                   :class="(miningAnalysis?.profit_loss || 0) >= 0 ? 'text-green-600' : 'text-red-600'"
+                                   x-text="formatCurrency(miningAnalysis?.profit_loss || 0)"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Items View -->
+            <div x-show="currentView === 'items'" class="space-y-6">
+                <div class="bg-white shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Item Tracking</h3>
+                        
+                        <!-- Category Filter -->
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Filter by Category</label>
+                            <select x-model="selectedCategory" @change="loadItems" class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">All Categories</option>
+                                <option value="weapons">Weapons</option>
+                                <option value="armor">Armor</option>
+                                <option value="tools">Tools</option>
+                                <option value="resources">Resources</option>
+                                <option value="components">Components</option>
+                            </select>
+                        </div>
+
+                        <!-- Items Table -->
+                        <div class="overflow-x-auto">
+                            <table class="min-w-full divide-y divide-gray-200">
+                                <thead class="bg-gray-50">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Last Seen</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Source</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                                    <template x-for="item in items" :key="item.id">
+                                        <tr class="hover:bg-gray-50 cursor-pointer" @click="viewItem(item)">
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900" x-text="item.name"></td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="item.category"></td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="item.quantity"></td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="formatDate(item.last_seen)"></td>
+                                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500" x-text="item.source"></td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Wiki View -->
+            <div x-show="currentView === 'wiki'" class="space-y-6">
+                <div class="bg-white shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-lg leading-6 font-medium text-gray-900">Community Wiki</h3>
+                            <button class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <i class="fas fa-plus mr-2"></i>Create Page
+                            </button>
+                        </div>
+                        
+                        <!-- Wiki Pages Grid -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <template x-for="page in wikiPages" :key="page.id">
+                                <div class="border rounded-lg p-4 hover:shadow-md cursor-pointer" @click="viewWikiPage(page)">
+                                    <h4 class="font-medium text-gray-900 mb-2" x-text="page.title"></h4>
+                                    <p class="text-sm text-gray-600 mb-2" x-text="page.content.substring(0, 100) + '...'"></p>
+                                    <div class="flex justify-between items-center text-xs text-gray-500">
+                                        <span x-text="page.category"></span>
+                                        <span x-text="formatDate(page.updated_at)"></span>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div x-show="currentView === 'settings'" class="space-y-6">
+                <div class="bg-white shadow rounded-lg">
+                    <div class="px-4 py-5 sm:p-6">
+                        <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Monitoring Settings</h3>
+                        
+                        <div class="space-y-4">
+                            <!-- Chat Monitoring -->
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900">Chat Log Monitoring</h4>
+                                    <p class="text-sm text-gray-500">Monitor chat.log file for new messages</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" x-model="settings.chat_monitoring_enabled" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+
+                            <!-- OCR Monitoring -->
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900">OCR Window Monitoring</h4>
+                                    <p class="text-sm text-gray-500">Monitor Entropia Universe window with OCR</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" x-model="settings.ocr_monitoring_enabled" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+
+                            <!-- Account Items Monitoring -->
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <h4 class="text-sm font-medium text-gray-900">Account Items Monitoring</h4>
+                                    <p class="text-sm text-gray-500">Monitor EntropiaUniverse.com account items page</p>
+                                </div>
+                                <label class="relative inline-flex items-center cursor-pointer">
+                                    <input type="checkbox" x-model="settings.account_items_monitoring_enabled" class="sr-only peer">
+                                    <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-blue-300 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-blue-600"></div>
+                                </label>
+                            </div>
+
+                            <!-- Log File Path -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Chat Log File Path</label>
+                                <input type="text" x-model="settings.log_file_path" 
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="C:\Entropia Universe\chat.log">
+                            </div>
+
+                            <!-- Entropia Window Title -->
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Entropia Window Title</label>
+                                <input type="text" x-model="settings.entropia_window_title" 
+                                       class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                                       placeholder="Entropia Universe">
+                            </div>
+
+                            <button @click="saveSettings" 
+                                    class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <i class="fas fa-save mr-2"></i>Save Settings
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function entropiaAnalyzer() {
+            return {
+                currentView: 'dashboard',
+                stats: {
+                    chatMessages: 0,
+                    miningSessions: 0,
+                    itemsTracked: 0,
+                    totalProfit: 0
+                },
+                chatAnalysis: null,
+                miningAnalysis: null,
+                items: [],
+                wikiPages: [],
+                selectedCategory: '',
+                miningStartDate: '',
+                miningEndDate: '',
+                settings: {
+                    chat_monitoring_enabled: false,
+                    ocr_monitoring_enabled: false,
+                    account_items_monitoring_enabled: false,
+                    log_file_path: '',
+                    entropia_window_title: 'Entropia Universe'
+                },
+
+                init() {
+                    this.loadStats();
+                    this.loadItems();
+                    this.loadWikiPages();
+                },
+
+                async loadStats() {
+                    // Load dashboard statistics
+                    try {
+                        // This would make API calls to load stats
+                        this.stats = {
+                            chatMessages: 1250,
+                            miningSessions: 45,
+                            itemsTracked: 320,
+                            totalProfit: 1250.50
+                        };
+                    } catch (error) {
+                        console.error('Error loading stats:', error);
+                    }
+                },
+
+                async handleChatLogUpload(event) {
+                    const file = event.target.files[0];
+                    if (!file) return;
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+
+                    try {
+                        const response = await fetch('/api/players/1/chat-logs', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        
+                        if (response.ok) {
+                            this.loadChatAnalysis();
+                        }
+                    } catch (error) {
+                        console.error('Error uploading chat log:', error);
+                    }
+                },
+
+                async loadChatAnalysis() {
+                    try {
+                        const response = await fetch('/api/players/1/chat-analysis');
+                        const data = await response.json();
+                        this.chatAnalysis = data.data;
+                    } catch (error) {
+                        console.error('Error loading chat analysis:', error);
+                    }
+                },
+
+                async loadMiningAnalysis() {
+                    try {
+                        const params = new URLSearchParams();
+                        if (this.miningStartDate) params.append('start_date', this.miningStartDate);
+                        if (this.miningEndDate) params.append('end_date', this.miningEndDate);
+                        
+                        const response = await fetch(`/api/players/1/mining-analysis?${params}`);
+                        const data = await response.json();
+                        this.miningAnalysis = data.data;
+                    } catch (error) {
+                        console.error('Error loading mining analysis:', error);
+                    }
+                },
+
+                async loadItems() {
+                    try {
+                        const params = new URLSearchParams();
+                        if (this.selectedCategory) params.append('category', this.selectedCategory);
+                        
+                        const response = await fetch(`/api/items?${params}`);
+                        const data = await response.json();
+                        this.items = data.data || [];
+                    } catch (error) {
+                        console.error('Error loading items:', error);
+                    }
+                },
+
+                async loadWikiPages() {
+                    try {
+                        const response = await fetch('/api/wiki');
+                        const data = await response.json();
+                        this.wikiPages = data.data || [];
+                    } catch (error) {
+                        console.error('Error loading wiki pages:', error);
+                    }
+                },
+
+                async saveSettings() {
+                    try {
+                        const response = await fetch('/api/players/1/monitoring', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json'
+                            },
+                            body: JSON.stringify(this.settings)
+                        });
+                        
+                        if (response.ok) {
+                            alert('Settings saved successfully!');
+                        }
+                    } catch (error) {
+                        console.error('Error saving settings:', error);
+                    }
+                },
+
+                viewItem(item) {
+                    // Navigate to item detail view
+                    console.log('View item:', item);
+                },
+
+                viewWikiPage(page) {
+                    // Navigate to wiki page detail view
+                    console.log('View wiki page:', page);
+                },
+
+                formatCurrency(amount) {
+                    return new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD',
+                        minimumFractionDigits: 2
+                    }).format(amount).replace('$', '') + ' PED';
+                },
+
+                formatDate(dateString) {
+                    return new Date(dateString).toLocaleDateString();
+                }
+            }
+        }
+    </script>
+</body>
+</html>
